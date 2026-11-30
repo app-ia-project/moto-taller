@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Control de piezas y reparaciones</title>
+<style>
+:root{--bg:#f4f6ee;--card:#fff;--ink:#1e2a0c;--mut:#6b7656;--line:#e1e6d2;--acc:#2d6a14;--lime:#e4f58a;--dark:#16200a;--danger:#b3261e}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh}
+header{max-width:1100px;margin:0 auto;padding:22px 18px 6px}
+h1{font-size:26px;letter-spacing:-.4px}
+.resumen{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.pill{background:#fff;border-radius:999px;padding:5px 12px;font-size:13px;color:#4a5736;box-shadow:0 2px 6px rgba(30,45,5,.1)}
+.pill b{color:var(--ink)}
+.tabs{max-width:1100px;margin:16px auto 0;padding:0 18px;display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+.tab{border:none;background:none;padding:10px 16px;font-size:15px;font-weight:600;color:var(--mut);cursor:pointer;border-bottom:3px solid transparent}
+.tab.on{color:var(--ink);border-bottom-color:#a9cf1f}
+.barra{max-width:1100px;margin:14px auto 0;padding:0 18px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.busca{flex:1;min-width:180px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:14px;background:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:none;background:#fff;border-radius:999px;padding:6px 13px;font-size:13px;font-weight:600;cursor:pointer;color:#3d4c1e;box-shadow:0 1px 4px rgba(60,80,20,.12)}
+.chip.on{background:var(--dark);color:var(--lime)}
+.btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 16px;font-size:14px;cursor:pointer;color:var(--ink)}
+.btn.prim{background:var(--dark);border-color:var(--dark);color:var(--lime);font-weight:700}
+.btn.peligro{color:var(--danger);border-color:#ecc;font-weight:600}
+.btn.peq{padding:5px 11px;font-size:12px}
+main{max-width:1100px;margin:16px auto 60px;padding:0 18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
+.card{background:#fff;border-radius:14px;padding:13px 15px;box-shadow:0 2px 8px rgba(60,80,20,.12);cursor:pointer}
+.card:hover{box-shadow:0 4px 14px rgba(60,80,20,.2)}
+.card .t{font-weight:700;font-size:15px}
+.card .s{font-size:13px;color:var(--mut);margin-top:3px}
+.card .f{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}
+.est{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px;background:#eef3da;color:#3d4c1e}
+.est.pendiente{background:#f1f1ec;color:#6b6b60}.est.pedido,.est.encurso{background:#e3eefb;color:#1d5fa8}.est.recibido,.est.terminado{background:#fdf1d3;color:#8a6200}.est.entregado{background:#e0f3e6;color:#1e7a3e}
+.vacio{text-align:center;color:var(--mut);padding:40px 10px}
+.motos-l{margin-top:6px;font-size:13px;color:#3d4c1e}
+.motos-l span{display:inline-block;background:#eef3da;border-radius:8px;padding:2px 8px;margin:2px 4px 0 0}
+#velo{position:fixed;inset:0;background:rgba(20,30,8,.45);display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:30px 12px;z-index:50}
+#velo.on{display:flex}
+.modal{background:#fff;border-radius:16px;max-width:560px;width:100%;padding:20px 22px}
+.modal h2{font-size:19px;margin-bottom:12px}
+.fila{margin-bottom:12px}
+.fila label{display:block;font-size:12px;font-weight:700;color:#4a5736;text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px}
+.fila input,.fila select,.fila textarea{width:100%;padding:10px 12px;font-size:15px;font-family:inherit;border:1px solid #d9dccf;border-radius:10px;background:#fff}
+.fila textarea{min-height:70px;resize:vertical}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.acciones{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+.acciones .izq{margin-right:auto}
+.sec{margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}
+.sec h3{font-size:14px;margin-bottom:8px}
+.mrow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.fotos{display:flex;flex-wrap:wrap;gap:8px}
+.ft{position:relative;width:84px;height:84px;border-radius:10px;background:#e9eddc center/cover;overflow:hidden}
+.ft button{position:absolute;top:2px;right:2px;border:none;background:rgba(0,0,0,.6);color:#fff;border-radius:50%;width:22px;height:22px;cursor:pointer}
+.mini{width:44px;height:44px;border-radius:8px;background:#e9eddc center/cover;flex:none}
+#login{max-width:340px;margin:12vh auto;background:#fff;border-radius:16px;padding:24px;box-shadow:0 4px 16px rgba(60,80,20,.15)}
+#login h1{font-size:21px;margin-bottom:14px}
+#login .err{color:var(--danger);font-size:13px;margin-top:8px;min-height:16px}
+#borr .modal{border:2px solid var(--danger)}
+#borr h2{color:var(--danger)}
+#borr label{display:flex;gap:8px;align-items:center;margin:12px 0;font-size:14px}
+.btn.rojo{background:var(--danger);border-color:var(--danger);color:#fff;font-weight:700}
+.btn.rojo:disabled{opacity:.4;cursor:not-allowed}
+.pie{max-width:1100px;margin:0 auto 40px;padding:0 18px;display:flex;justify-content:space-between;color:var(--mut);font-size:13px;align-items:center}
+@media(max-width:520px){.duo{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="login" style="display:none">
+<h1>Control de piezas y reparaciones</h1>
+<div class="fila"><label>Correo</label><input id="l-email" type="email" autocomplete="username"></div>
+<div class="fila"><label>Contraseña</label><input id="l-pass" type="password" autocomplete="current-password"></div>
+<button class="btn prim" id="l-ok" style="width:100%">Entrar</button>
+<div class="err" id="l-err"></div>
+</div>
+<div id="app" style="display:none">
+<header><h1>Control de piezas y reparaciones</h1><div class="resumen" id="resumen"></div></header>
+<div class="tabs" id="tabs"></div>
+<div class="barra" id="barra"></div>
+<main><div id="lista"></div></main>
+<div class="pie"><span id="quien"></span><button class="btn peq" id="salir">Salir</button></div>
+</div>
+<div id="velo"><div class="modal" id="modal"></div></div>
+<div id="borr" style="display:none;position:fixed;inset:0;background:rgba(20,30,8,.55);z-index:80;align-items:center;justify-content:center;padding:12px"><div class="modal" style="max-width:420px"></div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL="PEGAR_URL_DE_SUPABASE";
+const SUPABASE_ANON_KEY="PEGAR_CLAVE_ANON_PUBLIC";
+const BUCKET="fotos";
+const EP=[["pendiente","Pendiente de pedir"],["pedido","Pedida al proveedor"],["recibido","Recibida"],["entregado","Entregada al cliente"]];
+const ER=[["pendiente","Pendiente"],["encurso","En curso"],["terminado","Terminada"],["entregado","Entregada"]];
+const nomE=(L,k)=>(L.find(x=>x[0]===k)||[k,k])[1];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const MAY=s=>String(s||"").toLocaleUpperCase("es");
+const uid=()=>"i"+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const fFecha=d=>{if(!d)return"";const p=String(d).slice(0,10).split("-");return p.length===3?p[2]+"/"+p[1]+"/"+p[0]:d};
+let sb,clientes=[],motos=[],piezas=[],reps=[],tab="piezas",filtro={piezas:"todos",reps:"todos"},busq="";
+const cli=id=>clientes.find(c=>c.id===id),moto=id=>motos.find(m=>m.id===id);
+const nomMoto=m=>m?(m.marca_modelo||"")+(m.matricula?" · "+m.matricula:""):"";
+const fotoUrl={};
+async function urlFoto(p){if(fotoUrl[p])return fotoUrl[p];try{const{data}=await sb.storage.from(BUCKET).createSignedUrl(p,3600);if(data&&data.signedUrl){fotoUrl[p]=data.signedUrl;return data.signedUrl}}catch(e){}return""}
+
+/* ---------- datos ---------- */
+async function cargar(){
+const r=await Promise.all(["clientes","motos","pedidos_piezas","reparaciones"].map(t=>sb.from(t).select("*")));
+for(const x of r)if(x.error){alert("No se pudieron cargar los datos: "+x.error.message);return}
+clientes=r[0].data||[];motos=r[1].data||[];piezas=r[2].data||[];reps=r[3].data||[];
+clientes.sort((a,b)=>String(a.nombre).localeCompare(b.nombre,"es"));
+pintar()}
+async function guardar(tabla,fila){fila.ts=fila.ts||Date.now();const{error}=await sb.from(tabla).upsert(fila);if(error)throw error}
+async function borrar(tabla,id){const{error}=await sb.from(tabla).delete().eq("id",id);if(error)throw error}
+
+/* ---------- confirmación roja de borrado ---------- */
+function confirmarBorrado(titulo,detalle){return new Promise(res=>{
+const o=$("borr"),m=o.firstElementChild;
+m.innerHTML=`<h2>${esc(titulo)}</h2><p style="font-size:14px">${esc(detalle||"")}</p><label><input type="checkbox" id="b-ck"> Sí, quiero borrarlo. No se puede deshacer.</label><div class="acciones"><button class="btn" id="b-no">Cancelar</button><button class="btn rojo" id="b-si" disabled>Borrar</button></div>`;
+o.style.display="flex";const ck=$("b-ck"),si=$("b-si");
+ck.onchange=()=>si.disabled=!ck.checked;
+const fin=v=>{o.style.display="none";res(v)};
+$("b-no").onclick=()=>fin(false);si.onclick=()=>fin(true)})}
+
+/* ---------- pintar ---------- */
+function resumen(){
+const p=k=>piezas.filter(x=>x.estado===k).length,r=k=>reps.filter(x=>x.estado===k).length;
+$("resumen").innerHTML=`<span class="pill">Piezas por pedir: <b>${p("pendiente")}</b></span><span class="pill">Pedidas: <b>${p("pedido")}</b></span><span class="pill">Recibidas sin entregar: <b>${p("recibido")}</b></span><span class="pill">Reparaciones en curso: <b>${r("encurso")}</b></span><span class="pill">Clientes: <b>${clientes.length}</b></span><span class="pill">Motos: <b>${motos.length}</b></span>`}
+function pintar(){
+resumen();
+$("tabs").innerHTML=[["piezas","Piezas"],["reps","Reparaciones"],["clientes","Clientes y motos"]].map(t=>`<button class="tab${tab===t[0]?" on":""}" data-t="${t[0]}">${t[1]}</button>`).join("");
+$("tabs").querySelectorAll(".tab").forEach(b=>b.onclick=()=>{tab=b.dataset.t;busq="";pintar()});
+const L=tab==="piezas"?EP:tab==="reps"?ER:null;
+let h=`<input class="busca" id="busca" placeholder="Buscar..." value="${esc(busq)}">`;
+if(L)h+=`<div class="chips">${[["todos","Todos"],...L].map(x=>`<button class="chip${filtro[tab]===x[0]?" on":""}" data-e="${x[0]}">${x[1]}</button>`).join("")}</div>`;
+h+=`<button class="btn prim" id="nuevo">+ ${tab==="piezas"?"Nueva pieza":tab==="reps"?"Nueva reparación":"Nuevo cliente"}</button>`;
+$("barra").innerHTML=h;
+$("busca").oninput=e=>{busq=e.target.value;lista();const b=$("busca");b.focus();b.setSelectionRange(b.value.length,b.value.length)};
+$("barra").querySelectorAll(".chip").forEach(b=>b.onclick=()=>{filtro[tab]=b.dataset.e;pintar()});
+$("nuevo").onclick=()=>tab==="piezas"?abrirPieza():tab==="reps"?abrirRep():abrirCliente();
+lista()}
+const coincide=(txt)=>!busq||txt.toLowerCase().includes(busq.toLowerCase());
+function lista(){
+const c=$("lista");let h="";
+if(tab==="piezas"){
+const l=piezas.filter(p=>(filtro.piezas==="todos"||p.estado===filtro.piezas)&&coincide([p.pieza,p.referencia,p.proveedor,p.notas,cli(p.cliente_id)?.nombre,nomMoto(moto(p.moto_id))].join(" "))).sort((a,b)=>(b.ts||0)-(a.ts||0));
+h=l.length?`<div class="grid">${l.map(p=>{const i=EP.findIndex(x=>x[0]===p.estado),sig=EP[i+1];return `<div class="card" data-id="${esc(p.id)}"><div class="t">${esc(p.pieza)}${p.cantidad>1?" × "+p.cantidad:""}</div><div class="s">${esc(cli(p.cliente_id)?.nombre||"Sin cliente")}${p.moto_id?" · "+esc(nomMoto(moto(p.moto_id))):""}</div>${p.referencia?`<div class="s">Ref. ${esc(p.referencia)}${p.proveedor?" · "+esc(p.proveedor):""}</div>`:(p.proveedor?`<div class="s">${esc(p.proveedor)}</div>`:"")}<div class="s">${p.fecha_pedido?"Pedida "+fFecha(p.fecha_pedido):""}${p.fecha_prevista?" · Prevista "+fFecha(p.fecha_prevista):""}</div><div class="f"><span class="est ${esc(p.estado)}">${esc(nomE(EP,p.estado))}</span>${sig?`<button class="btn peq sig" data-id="${esc(p.id)}">→ ${esc(sig[1])}</button>`:""}</div></div>`}).join("")}</div>`:`<div class="vacio">No hay piezas${piezas.length?" con ese filtro":" todavía. Pulsa «Nueva pieza»"}.</div>`;
+c.innerHTML=h;
+c.querySelectorAll(".card").forEach(d=>d.onclick=()=>abrirPieza(d.dataset.id));
+c.querySelectorAll(".sig").forEach(b=>b.onclick=async e=>{e.stopPropagation();const p=piezas.find(x=>x.id===b.dataset.id),i=EP.findIndex(x=>x[0]===p.estado),old=p.estado;p.estado=EP[i+1][0];if(p.estado==="pedido"&&!p.fecha_pedido)p.fecha_pedido=new Date().toISOString().slice(0,10);b.textContent="Guardando...";try{await guardar("pedidos_piezas",p);pintar()}catch(er){p.estado=old;alert("No se pudo guardar: "+er.message);pintar()}})}
+else if(tab==="reps"){
+const l=reps.filter(r=>(filtro.reps==="todos"||r.estado===filtro.reps)&&coincide([r.descripcion,r.piezas,r.notas,r.tipo,cli(r.cliente_id)?.nombre,nomMoto(moto(r.moto_id))].join(" "))).sort((a,b)=>String(b.fecha||"").localeCompare(String(a.fecha||""))||(b.ts||0)-(a.ts||0));
+h=l.length?`<div class="grid">${l.map(r=>{const i=ER.findIndex(x=>x[0]===r.estado),sig=ER[i+1];return `<div class="card" data-id="${esc(r.id)}"><div class="t">${esc(r.tipo==="mantenimiento"?"Mantenimiento":"Reparación")} · ${esc(nomMoto(moto(r.moto_id))||"Sin moto")}</div><div class="s">${esc(cli(r.cliente_id)?.nombre||"Sin cliente")}${r.fecha?" · "+fFecha(r.fecha):""}${r.km!=null?" · "+r.km+" km":""}</div><div class="s">${esc(r.descripcion||"")}</div>${(r.proxima_fecha||r.proximo_km!=null)?`<div class="s">Próxima revisión: ${r.proxima_fecha?fFecha(r.proxima_fecha):""}${r.proximo_km!=null?" · "+r.proximo_km+" km":""}</div>`:""}<div class="f"><span class="est ${esc(r.estado)}">${esc(nomE(ER,r.estado))}</span>${sig?`<button class="btn peq sig" data-id="${esc(r.id)}">→ ${esc(sig[1])}</button>`:""}</div></div>`}).join("")}</div>`:`<div class="vacio">No hay reparaciones${reps.length?" con ese filtro":" todavía. Pulsa «Nueva reparación»"}.</div>`;
+c.innerHTML=h;
+c.querySelectorAll(".card").forEach(d=>d.onclick=()=>abrirRep(d.dataset.id));
+c.querySelectorAll(".sig").forEach(b=>b.onclick=async e=>{e.stopPropagation();const r=reps.find(x=>x.id===b.dataset.id),i=ER.findIndex(x=>x[0]===r.estado),old=r.estado;r.estado=ER[i+1][0];b.textContent="Guardando...";try{await guardar("reparaciones",r);pintar()}catch(er){r.estado=old;alert("No se pudo guardar: "+er.message);pintar()}})}
+else{
+const l=clientes.filter(c=>coincide([c.nombre,c.tel,c.email,c.notas,...motos.filter(m=>m.cliente_id===c.id).map(nomMoto)].join(" ")));
+h=l.length?`<div class="grid">${l.map(c=>{const ms=motos.filter(m=>m.cliente_id===c.id);return `<div class="card" data-id="${esc(c.id)}"><div class="t">${esc(c.nombre)}</div><div class="s">${esc(c.tel||"")}${c.email?" · "+esc(c.email):""}</div><div class="motos-l">${ms.length?ms.map(m=>`<span>🏍 ${esc(nomMoto(m))}</span>`).join(""):"<i>Sin motos</i>"}</div></div>`}).join("")}</div>`:`<div class="vacio">No hay clientes${clientes.length?" con esa búsqueda":" todavía. Pulsa «Nuevo cliente»"}.</div>`;
+c.innerHTML=h;c.querySelectorAll(".card").forEach(d=>d.onclick=()=>abrirCliente(d.dataset.id))}}
+
+/* ---------- modal genérico ---------- */
+function campo(f,v){
+const val=v==null?"":v,id="ff-"+f.k;let inp;
+if(f.t==="sel")inp=`<select id="${id}">${(f.opts||[]).map(o=>`<option value="${esc(o[0])}"${String(o[0])===String(val)?" selected":""}>${esc(o[1])}</option>`).join("")}</select>`;
+else if(f.t==="area")inp=`<textarea id="${id}" data-may="${f.may?1:0}">${esc(val)}</textarea>`;
+else inp=`<input id="${id}" type="${f.t||"text"}" ${f.t==="number"?'min="0" step="1" inputmode="numeric"':""} value="${esc(val)}" data-may="${f.may?1:0}">`;
+return `<div class="fila"><label>${esc(f.l)}</label>${inp}</div>`}
+function filas(fs,v){let h="",i=0;while(i<fs.length){if(fs[i].half&&fs[i+1]&&fs[i+1].half){h+=`<div class="duo">${campo(fs[i],v[fs[i].k])}${campo(fs[i+1],v[fs[i+1].k])}</div>`;i+=2}else{h+=campo(fs[i],v[fs[i].k]);i++}}return h}
+function leer(fs){const o={};for(const f of fs){const e=$("ff-"+f.k);let x=e.value;if(f.t==="number")x=x===""?null:Number(x);else if(f.t==="date")x=x||null;else if(f.may)x=MAY(x.trim());else x=x.trim();o[f.k]=x}return o}
+function mayusc(){document.querySelectorAll("#modal [data-may='1']").forEach(e=>e.addEventListener("input",()=>{const a=e.selectionStart,b=e.selectionEnd,v=MAY(e.value);if(v!==e.value){e.value=v;try{e.setSelectionRange(a,b)}catch(_){}}}))}
+function abrirModal(html){$("modal").innerHTML=html;$("velo").classList.add("on");mayusc()}
+function cerrar(){$("velo").classList.remove("on");$("modal").innerHTML=""}
+const optsCli=()=>[["","— Elige un cliente —"],...clientes.map(c=>[c.id,c.nombre])];
+function optsMoto(cid){return[["","— Sin moto concreta —"],...motos.filter(m=>!cid||m.cliente_id===cid).map(m=>[m.id,nomMoto(m)])]}
+function enlazarCliMoto(){const c=$("ff-cliente_id"),m=$("ff-moto_id");if(!c||!m)return;c.onchange=()=>{const cur=m.value;m.innerHTML=optsMoto(c.value).map(o=>`<option value="${esc(o[0])}">${esc(o[1])}</option>`).join("");if([...m.options].some(o=>o.value===cur))m.value=cur}}
+
+/* ---------- piezas ---------- */
+function abrirPieza(id){
+const p=id?piezas.find(x=>x.id===id):{estado:"pendiente",cantidad:1};
+const fs=[{k:"cliente_id",l:"Cliente",t:"sel",opts:optsCli()},{k:"moto_id",l:"Moto",t:"sel",opts:optsMoto(p.cliente_id)},{k:"pieza",l:"Pieza",may:1},{k:"referencia",l:"Referencia",may:1,half:1},{k:"cantidad",l:"Cantidad",t:"number",half:1},{k:"proveedor",l:"Proveedor",may:1},{k:"estado",l:"Estado",t:"sel",opts:EP},{k:"fecha_pedido",l:"Fecha de pedido",t:"date",half:1},{k:"fecha_prevista",l:"Fecha prevista de llegada",t:"date",half:1},{k:"notas",l:"Notas",t:"area",may:1}];
+abrirModal(`<h2>${id?"Editar pieza":"Nueva pieza"}</h2>${filas(fs,p)}<div class="acciones">${id?'<button class="btn peligro izq" id="m-del">Eliminar</button>':""}<button class="btn" id="m-no">Cancelar</button><button class="btn prim" id="m-ok">Guardar</button></div>`);
+enlazarCliMoto();$("m-no").onclick=cerrar;
+if(id)$("m-del").onclick=async()=>{if(!await confirmarBorrado("¿Eliminar esta pieza?",p.pieza))return;try{await borrar("pedidos_piezas",id);piezas=piezas.filter(x=>x.id!==id);cerrar();pintar()}catch(e){alert("No se pudo borrar: "+e.message)}};
+$("m-ok").onclick=async()=>{const v=leer(fs);if(!v.cliente_id){alert("Elige el cliente.");return}if(!v.pieza){alert("Escribe qué pieza es.");return}
+if(!v.cantidad||v.cantidad<1)v.cantidad=1;v.moto_id=v.moto_id||null;
+const fila={...p,...v,id:p.id||uid()};$("m-ok").textContent="Guardando...";
+try{await guardar("pedidos_piezas",fila);const i=piezas.findIndex(x=>x.id===fila.id);if(i<0)piezas.push(fila);else piezas[i]=fila;cerrar();pintar()}catch(e){$("m-ok").textContent="Guardar";alert("No se pudo guardar: "+e.message)}}}
+
+/* ---------- reparaciones ---------- */
+function abrirRep(id){
+const r=id?reps.find(x=>x.id===id):{estado:"pendiente",tipo:"reparacion",fecha:new Date().toISOString().slice(0,10)};
+const fs=[{k:"cliente_id",l:"Cliente",t:"sel",opts:optsCli()},{k:"moto_id",l:"Moto",t:"sel",opts:optsMoto(r.cliente_id)},{k:"tipo",l:"Tipo",t:"sel",opts:[["reparacion","Reparación"],["mantenimiento","Mantenimiento"]],half:1},{k:"estado",l:"Estado",t:"sel",opts:ER,half:1},{k:"fecha",l:"Fecha",t:"date",half:1},{k:"km",l:"Kilómetros",t:"number",half:1},{k:"descripcion",l:"Qué se hace",t:"area",may:1},{k:"piezas",l:"Piezas usadas",t:"area",may:1},{k:"proxima_fecha",l:"Próxima revisión (fecha)",t:"date",half:1},{k:"proximo_km",l:"Próxima revisión (km)",t:"number",half:1},{k:"notas",l:"Notas",t:"area",may:1}];
+abrirModal(`<h2>${id?"Editar reparación":"Nueva reparación"}</h2>${filas(fs,r)}<div class="acciones">${id?'<button class="btn peligro izq" id="m-del">Eliminar</button>':""}<button class="btn" id="m-no">Cancelar</button><button class="btn prim" id="m-ok">Guardar</button></div>`);
+enlazarCliMoto();$("m-no").onclick=cerrar;
+if(id)$("m-del").onclick=async()=>{if(!await confirmarBorrado("¿Eliminar esta reparación?",nomMoto(moto(r.moto_id))))return;try{await borrar("reparaciones",id);reps=reps.filter(x=>x.id!==id);cerrar();pintar()}catch(e){alert("No se pudo borrar: "+e.message)}};
+$("m-ok").onclick=async()=>{const v=leer(fs);if(!v.cliente_id){alert("Elige el cliente.");return}if(!v.moto_id){alert("Elige la moto. Si no está, añádela antes en «Clientes y motos».");return}
+const fila={...r,...v,id:r.id||uid()};$("m-ok").textContent="Guardando...";
+try{await guardar("reparaciones",fila);const i=reps.findIndex(x=>x.id===fila.id);if(i<0)reps.push(fila);else reps[i]=fila;cerrar();pintar()}catch(e){$("m-ok").textContent="Guardar";alert("No se pudo guardar: "+e.message)}}}
+
+/* ---------- clientes y motos ---------- */
+function abrirCliente(id){
+const c=id?cli(id):{};
+const fs=[{k:"nombre",l:"Nombre",may:1},{k:"tel",l:"Teléfono",half:1},{k:"email",l:"Correo",half:1},{k:"notas",l:"Notas",t:"area",may:1}];
+const ms=id?motos.filter(m=>m.cliente_id===id):[];
+abrirModal(`<h2>${id?"Cliente":"Nuevo cliente"}</h2>${filas(fs,c)}
+${id?`<div class="sec"><h3>Motos de este cliente</h3><div id="c-motos">${ms.length?ms.map(m=>`<div class="mrow"><span>🏍 ${esc(nomMoto(m))}${m.anio?" · "+m.anio:""}</span><button class="btn peq" data-m="${esc(m.id)}">Editar</button></div>`).join(""):'<div style="color:var(--mut);font-size:14px">Todavía no tiene motos.</div>'}</div><div style="margin-top:10px"><button class="btn" id="c-addm">+ Añadir moto</button></div></div>`:`<div style="color:var(--mut);font-size:13px">Al guardar el cliente podrás añadirle sus motos.</div>`}
+<div class="acciones">${id?'<button class="btn peligro izq" id="m-del">Eliminar</button>':""}<button class="btn" id="m-no">Cancelar</button><button class="btn prim" id="m-ok">Guardar</button></div>`);
+$("m-no").onclick=cerrar;
+if(id){document.querySelectorAll("#c-motos [data-m]").forEach(b=>b.onclick=()=>abrirMoto(b.dataset.m,id));$("c-addm").onclick=()=>abrirMoto(null,id);
+$("m-del").onclick=async()=>{const nm=ms.length,np=piezas.filter(x=>x.cliente_id===id).length,nr=reps.filter(x=>x.cliente_id===id).length;if(!await confirmarBorrado("¿Eliminar a "+c.nombre+"?","Se borran también sus "+nm+" moto(s). Sus "+np+" pieza(s) y "+nr+" reparación(es) quedarán sin cliente."))return;try{for(const m of ms){if(m.fotos&&m.fotos.length)try{await sb.storage.from(BUCKET).remove(m.fotos)}catch(e){}}await borrar("clientes",id);clientes=clientes.filter(x=>x.id!==id);motos=motos.filter(x=>x.cliente_id!==id);piezas.forEach(x=>{if(x.cliente_id===id){x.cliente_id=null;x.moto_id=null}});reps.forEach(x=>{if(x.cliente_id===id){x.cliente_id=null;x.moto_id=null}});cerrar();pintar()}catch(e){alert("No se pudo borrar: "+e.message)}}}
+$("m-ok").onclick=async()=>{const v=leer(fs);if(!v.nombre){alert("Pon el nombre del cliente.");return}
+const fila={...c,...v,id:c.id||uid()};$("m-ok").textContent="Guardando...";
+try{await guardar("clientes",fila);const i=clientes.findIndex(x=>x.id===fila.id);if(i<0)clientes.push(fila);else clientes[i]=fila;clientes.sort((a,b)=>String(a.nombre).localeCompare(b.nombre,"es"));pintar();if(!id)abrirCliente(fila.id);else cerrar()}catch(e){$("m-ok").textContent="Guardar";alert("No se pudo guardar: "+e.message)}}}
+
+function comprimir(file){return new Promise((res,rej)=>{const im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{const M=1000,k=Math.min(1,M/Math.max(im.width,im.height)),cv=document.createElement("canvas");cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height);cv.toBlob(b=>{URL.revokeObjectURL(u);b?res(b):rej(new Error("No se pudo procesar la foto"))},"image/jpeg",.7)};im.onerror=()=>rej(new Error("Foto no válida"));im.src=u})}
+function abrirMoto(id,cid){
+const m=id?moto(id):{cliente_id:cid};
+const fs=[{k:"marca_modelo",l:"Marca y modelo",may:1},{k:"matricula",l:"Matrícula",may:1,half:1},{k:"anio",l:"Año",t:"number",half:1},{k:"km",l:"Kilómetros",t:"number"},{k:"notas",l:"Notas",t:"area",may:1}];
+let fotos=[...(m.fotos||[])],quitar=[],nuevas={};
+abrirModal(`<h2>${id?"Editar moto":"Nueva moto"} · ${esc(cli(cid)?.nombre||"")}</h2>${filas(fs,m)}
+<div class="fila"><label>Fotos de la moto (para identificarla)</label><div class="fotos" id="m-fotos"></div><div style="margin-top:8px"><input type="file" id="m-file" accept="image/*" multiple></div></div>
+<div class="acciones">${id?'<button class="btn peligro izq" id="m-del">Eliminar</button>':""}<button class="btn" id="m-no">Volver al cliente</button><button class="btn prim" id="m-ok">Guardar</button></div>`);
+const pf=async()=>{const c=$("m-fotos");c.innerHTML="";for(const p of fotos){const d=document.createElement("div");d.className="ft";c.appendChild(d);if(nuevas[p])d.style.backgroundImage="url("+nuevas[p].url+")";else urlFoto(p).then(u=>{if(u)d.style.backgroundImage="url("+u+")"});const b=document.createElement("button");b.textContent="×";b.type="button";b.onclick=()=>{fotos=fotos.filter(x=>x!==p);if(nuevas[p])delete nuevas[p];else quitar.push(p);pf()};d.appendChild(b)}};
+pf();
+$("m-file").onchange=async e=>{for(const f of e.target.files){try{const b=await comprimir(f),p=uid()+".jpg";nuevas[p]={blob:b,url:URL.createObjectURL(b)};fotos.push(p)}catch(er){alert(er.message)}}e.target.value="";pf()};
+$("m-no").onclick=()=>abrirCliente(cid);
+if(id)$("m-del").onclick=async()=>{if(!await confirmarBorrado("¿Eliminar esta moto?",nomMoto(m)))return;try{if(m.fotos&&m.fotos.length)try{await sb.storage.from(BUCKET).remove(m.fotos)}catch(e){}await borrar("motos",id);motos=motos.filter(x=>x.id!==id);piezas.forEach(x=>{if(x.moto_id===id)x.moto_id=null});reps.forEach(x=>{if(x.moto_id===id)x.moto_id=null});pintar();abrirCliente(cid)}catch(e){alert("No se pudo borrar: "+e.message)}};
+$("m-ok").onclick=async()=>{const v=leer(fs);if(!v.marca_modelo){alert("Pon la marca y el modelo.");return}
+$("m-ok").textContent="Guardando...";
+try{for(const p of fotos){if(nuevas[p]){const{error}=await sb.storage.from(BUCKET).upload(p,nuevas[p].blob,{contentType:"image/jpeg",upsert:true});if(error)throw error}}
+if(quitar.length)try{await sb.storage.from(BUCKET).remove(quitar)}catch(e){}
+const fila={...m,...v,cliente_id:cid,fotos,id:m.id||uid()};await guardar("motos",fila);const i=motos.findIndex(x=>x.id===fila.id);if(i<0)motos.push(fila);else motos[i]=fila;pintar();abrirCliente(cid)}catch(e){$("m-ok").textContent="Guardar";alert("No se pudo guardar: "+e.message)}}}
+
+/* ---------- sesión ---------- */
+async function entrar(){
+$("login").style.display="none";$("app").style.display="block";
+const{data}=await sb.auth.getSession();$("quien").textContent=(data.session&&data.session.user.email)||"";
+await cargar()}
+async function iniciar(){
+if(SUPABASE_URL.indexOf("PEGAR")===0){$("login").style.display="block";$("login").innerHTML="<h1>Control de piezas y reparaciones</h1><p style='font-size:14px;color:#6b7656'>Falta conectar la base de datos.</p>";return}
+sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+$("salir").onclick=async()=>{await sb.auth.signOut();location.reload()};
+$("velo").addEventListener("mousedown",e=>{if(e.target===$("velo"))cerrar()});
+const{data}=await sb.auth.getSession();
+if(data.session){entrar();return}
+$("login").style.display="block";
+const go=async()=>{$("l-err").textContent="";const{error}=await sb.auth.signInWithPassword({email:$("l-email").value.trim(),password:$("l-pass").value});if(error){$("l-err").textContent="Correo o contraseña incorrectos.";return}entrar()};
+$("l-ok").onclick=go;$("l-pass").addEventListener("keydown",e=>{if(e.key==="Enter")go()})}
+iniciar();
+</script>
+</body>
+</html>
