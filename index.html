@@ -155,8 +155,8 @@ c.innerHTML=h;
 c.querySelectorAll(".card").forEach(d=>d.onclick=()=>abrirRep(d.dataset.id));
 c.querySelectorAll(".sig").forEach(b=>b.onclick=async e=>{e.stopPropagation();const r=reps.find(x=>x.id===b.dataset.id),i=ER.findIndex(x=>x[0]===r.estado),old=r.estado;r.estado=ER[i+1][0];b.textContent="Guardando...";try{await guardar("reparaciones",r);pintar()}catch(er){r.estado=old;alert("No se pudo guardar: "+er.message);pintar()}})}
 else{
-const l=clientes.filter(c=>coincide([c.nombre,c.tel,c.email,c.notas,...motos.filter(m=>m.cliente_id===c.id).map(nomMoto)].join(" ")));
-h=l.length?`<div class="grid">${l.map(c=>{const ms=motos.filter(m=>m.cliente_id===c.id);return `<div class="card" data-id="${esc(c.id)}"><div class="t">${esc(c.nombre)}</div><div class="s">${esc(c.tel||"")}${c.email?" · "+esc(c.email):""}</div><div class="motos-l">${ms.length?ms.map(m=>`<span>🏍 ${esc(nomMoto(m))}</span>`).join(""):"<i>Sin motos</i>"}</div></div>`}).join("")}</div>`:`<div class="vacio">No hay clientes${clientes.length?" con esa búsqueda":" todavía. Pulsa «Nuevo cliente»"}.</div>`;
+const l=clientes.filter(c=>coincide([c.nombre,c.tel,c.email,c.direccion,c.cp,c.ciudad,c.notas,...motos.filter(m=>m.cliente_id===c.id).map(nomMoto)].join(" ")));
+h=l.length?`<div class="grid">${l.map(c=>{const ms=motos.filter(m=>m.cliente_id===c.id);return `<div class="card" data-id="${esc(c.id)}"><div class="t">${esc(c.nombre)}</div><div class="s">${esc(c.tel||"")}${c.email?" · "+esc(c.email):""}</div>${(c.direccion||c.cp||c.ciudad)?`<div class="s">${esc([c.direccion,[c.cp,c.ciudad].filter(Boolean).join(" ")].filter(Boolean).join(", "))}</div>`:""}<div class="motos-l">${ms.length?ms.map(m=>`<span>🏍 ${esc(nomMoto(m))}</span>`).join(""):"<i>Sin motos</i>"}</div></div>`}).join("")}</div>`:`<div class="vacio">No hay clientes${clientes.length?" con esa búsqueda":" todavía. Pulsa «Nuevo cliente»"}.</div>`;
 c.innerHTML=h;c.querySelectorAll(".card").forEach(d=>d.onclick=()=>abrirCliente(d.dataset.id))}}
 
 /* ---------- modal genérico ---------- */
@@ -201,7 +201,7 @@ try{await guardar("reparaciones",fila);const i=reps.findIndex(x=>x.id===fila.id)
 /* ---------- clientes y motos ---------- */
 function abrirCliente(id){
 const c=id?cli(id):{};
-const fs=[{k:"nombre",l:"Nombre",may:1},{k:"tel",l:"Teléfono",half:1},{k:"email",l:"Correo",half:1},{k:"notas",l:"Notas",t:"area",may:1}];
+const fs=[{k:"nombre",l:"Nombre",may:1},{k:"tel",l:"Teléfono",half:1},{k:"email",l:"Correo",half:1},{k:"direccion",l:"Dirección",may:1},{k:"cp",l:"Código postal",half:1},{k:"ciudad",l:"Ciudad / provincia",may:1,half:1},{k:"notas",l:"Notas",t:"area",may:1}];
 const ms=id?motos.filter(m=>m.cliente_id===id):[];
 abrirModal(`<h2>${id?"Cliente":"Nuevo cliente"}</h2>${filas(fs,c)}
 ${id?`<div class="sec"><h3>Motos de este cliente</h3><div id="c-motos">${ms.length?ms.map(m=>`<div class="mrow"><span>🏍 ${esc(nomMoto(m))}${m.anio?" · "+m.anio:""}</span><button class="btn peq" data-m="${esc(m.id)}">Editar</button></div>`).join(""):'<div style="color:var(--mut);font-size:14px">Todavía no tiene motos.</div>'}</div><div style="margin-top:10px"><button class="btn" id="c-addm">+ Añadir moto</button></div></div>`:`<div style="color:var(--mut);font-size:13px">Al guardar el cliente podrás añadirle sus motos.</div>`}
@@ -210,8 +210,8 @@ $("m-no").onclick=cerrar;
 if(id){document.querySelectorAll("#c-motos [data-m]").forEach(b=>b.onclick=()=>abrirMoto(b.dataset.m,id));$("c-addm").onclick=()=>abrirMoto(null,id);
 $("m-del").onclick=async()=>{const nm=ms.length,np=piezas.filter(x=>x.cliente_id===id).length,nr=reps.filter(x=>x.cliente_id===id).length;if(!await confirmarBorrado("¿Eliminar a "+c.nombre+"?","Se borran también sus "+nm+" moto(s). Sus "+np+" pieza(s) y "+nr+" reparación(es) quedarán sin cliente."))return;try{for(const m of ms){if(m.fotos&&m.fotos.length)try{await sb.storage.from(BUCKET).remove(m.fotos)}catch(e){}}await borrar("clientes",id);clientes=clientes.filter(x=>x.id!==id);motos=motos.filter(x=>x.cliente_id!==id);piezas.forEach(x=>{if(x.cliente_id===id){x.cliente_id=null;x.moto_id=null}});reps.forEach(x=>{if(x.cliente_id===id){x.cliente_id=null;x.moto_id=null}});cerrar();pintar()}catch(e){alert("No se pudo borrar: "+e.message)}}}
 $("m-ok").onclick=async()=>{const v=leer(fs);if(!v.nombre){alert("Pon el nombre del cliente.");return}
-const fila={...c,...v,id:c.id||uid()};$("m-ok").textContent="Guardando...";
-try{await guardar("clientes",fila);const i=clientes.findIndex(x=>x.id===fila.id);if(i<0)clientes.push(fila);else clientes[i]=fila;clientes.sort((a,b)=>String(a.nombre).localeCompare(b.nombre,"es"));pintar();if(!id)abrirCliente(fila.id);else cerrar()}catch(e){$("m-ok").textContent="Guardar";alert("No se pudo guardar: "+e.message)}}}
+const fila={...c,...v,id:c.id||uid()};for(const k of ["direccion","cp","ciudad"]){if(!fila[k]&&!(k in c))delete fila[k]}$("m-ok").textContent="Guardando...";
+try{await guardar("clientes",fila);const i=clientes.findIndex(x=>x.id===fila.id);if(i<0)clientes.push(fila);else clientes[i]=fila;clientes.sort((a,b)=>String(a.nombre).localeCompare(b.nombre,"es"));pintar();if(!id)abrirCliente(fila.id);else cerrar()}catch(e){$("m-ok").textContent="Guardar";alert(/direccion|cp|ciudad/.test(e.message||"")?"Falta añadir las columnas de dirección en Supabase (ejecuta el SQL nuevo). Detalle: "+e.message:"No se pudo guardar: "+e.message)}}}
 
 function comprimir(file){return new Promise((res,rej)=>{const im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{const M=1000,k=Math.min(1,M/Math.max(im.width,im.height)),cv=document.createElement("canvas");cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height);cv.toBlob(b=>{URL.revokeObjectURL(u);b?res(b):rej(new Error("No se pudo procesar la foto"))},"image/jpeg",.7)};im.onerror=()=>rej(new Error("Foto no válida"));im.src=u})}
 function abrirMoto(id,cid){
